@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 const ProtectedRoute: React.FC = () => {
   const { isLoggedIn } = useAuth();
   console.log("protected route: ", isLoggedIn);
-  return isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />;
+  return isLoggedIn ? <Outlet /> : <Navigate to="/authentication/login" replace />;
 };
 
 export default ProtectedRoute;

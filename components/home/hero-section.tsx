@@ -41,13 +41,13 @@ export function HeroSection() {
               <ArrowRight className="w-5 h-5" />
             </Link>
           </Button>
-          <Button
+          {/*<Button
             variant="outline"
             size="lg"
             className="px-8 py-4 text-lg border-slate-300 hover:bg-slate-50 bg-transparent"
           >
             Watch Demo
-          </Button>
+          </Button>*/}
         </div>
 
         {/* Feature icons */}
