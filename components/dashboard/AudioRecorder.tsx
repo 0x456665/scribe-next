@@ -2,8 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Mic, Square, Play, Pause } from "lucide-react";
 
 interface AudioRecorderProps {
@@ -12,6 +10,7 @@ interface AudioRecorderProps {
 
 export default function AudioRecorder({ onRecordingComplete }: AudioRecorderProps) {
 	const [isRecording, setIsRecording] = useState(false);
+	const [isPaused, setIsPaused] = useState(false);
 	const [recordingTime, setRecordingTime] = useState(0);
 	const [audioURL, setAudioURL] = useState("");
 	const [isPlaying, setIsPlaying] = useState(false);
@@ -39,7 +38,6 @@ export default function AudioRecorder({ onRecordingComplete }: AudioRecorderProp
 			const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 			mediaStreamRef.current = stream;
 
-			// Use browser's default format (usually webm)
 			const options = { mimeType: "audio/webm;codecs=opus" };
 			mediaRecorderRef.current = new MediaRecorder(stream, options);
 			audioChunksRef.current = [];
@@ -62,6 +60,7 @@ export default function AudioRecorder({ onRecordingComplete }: AudioRecorderProp
 
 			mediaRecorderRef.current.start();
 			setIsRecording(true);
+			setIsPaused(false);
 			setRecordingTime(0);
 
 			timerRef.current = setInterval(() => {
@@ -73,15 +72,45 @@ export default function AudioRecorder({ onRecordingComplete }: AudioRecorderProp
 		}
 	};
 
-	const stopRecording = () => {
-		if (mediaRecorderRef.current && isRecording) {
-			mediaRecorderRef.current.stop();
-			setIsRecording(false);
+	const pauseRecording = () => {
+		if (mediaRecorderRef.current && isRecording && !isPaused) {
+			mediaRecorderRef.current.pause();
+			setIsPaused(true);
 			if (timerRef.current) {
 				clearInterval(timerRef.current);
 				timerRef.current = null;
 			}
 		}
+	};
+
+	const resumeRecording = () => {
+		if (mediaRecorderRef.current && isRecording && isPaused) {
+			mediaRecorderRef.current.resume();
+			setIsPaused(false);
+			timerRef.current = setInterval(() => {
+				setRecordingTime((prev) => prev + 1);
+			}, 1000);
+		}
+	};
+
+	const stopRecording = () => {
+		if (mediaRecorderRef.current && isRecording) {
+			mediaRecorderRef.current.stop();
+			setIsRecording(false);
+			setIsPaused(false);
+			if (timerRef.current) {
+				clearInterval(timerRef.current);
+				timerRef.current = null;
+			}
+		}
+	};
+
+
+
+	const formatTime = (seconds: number) => {
+		const mins = Math.floor(seconds / 60);
+		const secs = seconds % 60;
+		return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 	};
 
 	const togglePlayback = () => {
@@ -95,88 +124,60 @@ export default function AudioRecorder({ onRecordingComplete }: AudioRecorderProp
 		}
 	};
 
-	const formatTime = (seconds: number) => {
-		const mins = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-	};
-
 	return (
-		<Card className="glass-effect">
-			<CardContent className="p-6 text-center space-y-6">
-				<div className="flex justify-center">
-					<div
-						className={`w-24 h-24 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${
-							isRecording
-								? "bg-destructive border-destructive recording-pulse"
-								: "bg-muted border-border hover:border-primary"
-						}`}>
-						<Mic
-							className={`h-12 w-12 ${
-								isRecording ? "text-destructive-foreground" : "text-foreground"
-							}`}
-						/>
-					</div>
+		<div className="flex items-center justify-end space-x-4 p-4">
+			{/* Recording indicator */}
+			{(isRecording || isPaused) && (
+				<div className="flex items-center space-x-2">
+					<div className={`w-3 h-3 rounded-full ${
+						isRecording && !isPaused ? 'bg-red-500 animate-pulse' : 'bg-yellow-500'
+					}`} />
+					<span className="font-mono text-lg">{formatTime(recordingTime)}</span>
 				</div>
+			)}
 
-				{isRecording && (
-					<div className="space-y-2">
-						<Badge
-							variant="destructive"
-							className="text-lg px-4 py-2">
-							{formatTime(recordingTime)}
-						</Badge>
-						<p className="text-sm text-foreground">Recording in progress...</p>
-					</div>
-				)}
-
-				<div className="space-y-4">
-					{!isRecording ? (
-						<Button
-							onClick={startRecording}
-							size="lg"
-							className="bg-purple-500 hover:bg-purple-600">
-							<Mic className="mr-2 h-5 w-5" />
-							Start Recording
+			{/* Controls */}
+			{!isRecording ? (
+				<Button onClick={startRecording} className="bg-gradient-to-br from-purple-600 via-purple-500 to-blue-500">
+					<Mic className="h-12 w-4" />
+				</Button>
+			) : (
+				<div className="flex items-center space-x-2">
+					{!isPaused ? (
+						<Button onClick={pauseRecording} variant="outline">
+							<Pause className="h-12 w-4" />
 						</Button>
 					) : (
-						<Button
-							onClick={stopRecording}
-							variant="destructive"
-							size="lg">
-							<Square className="mr-2 h-4 w-4" />
-							Stop Recording
+                                <Button onClick={resumeRecording}>
+							<Play className="h-12 w-4" />
 						</Button>
 					)}
-
-					{audioReady && (
-						<div className="space-y-4 pt-4 border-t">
-							<div className="flex items-center justify-center space-x-4">
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={togglePlayback}
-									className="bg-primary hover:bg-primary/90 text-primary-foreground">
-									{isPlaying ? (
-										<Pause className="h-4 w-4" />
-									) : (
-										<Play className="h-4 w-4" />
-									)}
-								</Button>
-								<span className="text-sm text-foreground">
-									{isPlaying ? "Playing recording..." : "Ready for transcription"}
-								</span>
-							</div>
-							<audio
-								ref={audioRef}
-								src={audioURL}
-								onEnded={() => setIsPlaying(false)}
-								className="hidden"
-							/>
-						</div>
-					)}
+					
+					<Button onClick={stopRecording} variant="destructive">
+						<Square className="h-12 w-4" />
+					</Button>
 				</div>
-			</CardContent>
-		</Card>
+			)}
+
+			{/* Playback control */}
+			{audioReady && (
+				<div className="flex items-center space-x-2">
+					<span className="font-mono text-sm text-muted-foreground">{formatTime(recordingTime)}</span>
+					<Button onClick={togglePlayback} variant="outline" >
+						{isPlaying ? <Pause className="h-12 w-4" /> : <Play className="h-12 w-4" />}
+					</Button>
+				</div>
+			)}
+
+			{/* Hidden audio element for playback */}
+			{audioReady && (
+				<audio
+					ref={audioRef}
+					src={audioURL}
+					onEnded={() => setIsPlaying(false)}
+					className="hidden"
+				/>
+			)}
+		</div>
 	);
 }
