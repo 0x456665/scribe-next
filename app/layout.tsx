@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 const hanken_grotesk = Hanken_Grotesk({
   weight: "500",
   fallback: ["system-ui"],
+  subsets: ["latin"]
 });
 
 export const metadata: Metadata = {

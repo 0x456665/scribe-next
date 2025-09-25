@@ -101,7 +101,7 @@ export default function TranscriptionsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen container mx-auto px-4 py-8">
       <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between mb-8">
         <div className="flex flex-col">
           <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-purple-600 via-purple-500 to-blue-500 bg-clip-text text-transparent group-hover:from-purple-500">

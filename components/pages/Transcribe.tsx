@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import LoadingSpinner from "@/components/ui/loading-spinner";
-import { Upload, Copy, FileAudio, AlertCircle, CheckCircle, Mic } from "lucide-react";
+import { Copy, FileAudio, AlertCircle, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import AudioFileUploader from "../dashboard/UploadAudio";
 
