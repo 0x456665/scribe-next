@@ -14,26 +14,26 @@ import { Input } from "@/components/ui/input";
 import { EyeClosed, Eye } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
-import { AxiosError, type AxiosResponse } from "axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { useUserStore } from "@/store/userStore";
+import { useAppDispatch } from "@/store/hooks";
+import { setCredentials, setError } from "@/store/slices/authSlice";
+import { useLoginMutation, useRegisterMutation } from "@/store/api/authApi";
+import type { ApiError } from "@/types/error";
 
 function FormComponent({
-  onSubmit,
   type,
 }: {
-  onSubmit: (
-    email: string,
-    password: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ) => Promise<AxiosResponse<any, any>>;
   type: "login" | "register";
 }) {
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useRouter();
-  const { setEmail, setAccessToken } = useUserStore();
+  const dispatch = useAppDispatch();
+  
+  const [login, { isLoading: isLoginLoading }] = useLoginMutation();
+  const [register, { isLoading: isRegisterLoading }] = useRegisterMutation();
+  
+  const isLoading = isLoginLoading || isRegisterLoading;
 
   const formSchema = z.object({
     email: z.email("Please enter a valid email"),
@@ -49,35 +49,34 @@ function FormComponent({
   });
 
   async function submit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true);
-
     try {
-      const response = await onSubmit(values.email, values.password);
+      const response = type === "login" 
+        ? await login({ email: values.email, password: values.password }).unwrap()
+        : await register({ email: values.email, password: values.password }).unwrap();
 
-      if (response.status === 200) {
-        setEmail(response.data.user.email || values.email);
-        setAccessToken(response.data.access_token);
-        setTimeout(() => {
-          navigate.push("/transcribe");
-        }, 3000);
-        toast.success(
-          `Successfully ${type === "login" ? "logged in" : "registered"}`,
-        );
-      }
+      dispatch(setCredentials({
+        user: response.user,
+        accessToken: response.access_token,
+      }));
+
+      toast.success(
+        `Successfully ${type === "login" ? "logged in" : "registered"}`,
+      );
+      
+      setTimeout(() => {
+        navigate.push("/dashboard/transcribe");
+      }, 1000);
     } catch (error: unknown) {
-      if (error instanceof AxiosError) {
-        console.error("Auth error:", error.response?.data);
-        const errorMessage =
-          error.response?.data?.message ||
-          error.response?.data?.detail ||
-          error.response?.data ||
-          `${type === "login" ? "Login" : "Registration"} failed`;
-        toast.error(errorMessage);
-      } else {
-        toast.error("Something went wrong");
-      }
-    } finally {
-      setIsLoading(false);
+      console.error("Auth error:", error);
+      const apiError = error as ApiError;
+      const errorMessage = 
+        apiError?.data?.message ||
+        apiError?.data?.detail ||
+        apiError?.message ||
+        `${type === "login" ? "Login" : "Registration"} failed`;
+      
+      dispatch(setError(errorMessage));
+      toast.error(errorMessage);
     }
   }
 

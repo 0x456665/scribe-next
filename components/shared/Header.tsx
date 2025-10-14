@@ -23,7 +23,7 @@ function Header() {
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-bold bg-gradient-to-r from-purple-600 via-purple-500 to-blue-500 bg-clip-text text-transparent group-hover:from-purple-500 group-hover:to-blue-400 transition-all duration-200">
-                TranscribeAI
+                SteadCare AI Scribe
               </span>
               <span className="text-xs text-muted-foreground/80 font-medium tracking-wide">
                 AI-Powered Transcription
@@ -50,13 +50,13 @@ function Header() {
           ) : (
             <>
               <Link
-                href="/transcribe"
+                href="/dashboard/transcribe"
                 className="text-gray-300 hover:text-white px-4 py-3 rounded-md text-sm font-medium transition-colors bg-gradient-to-br from-purple-600 via-purple-500 to-blue-500"
               >
                 Transcribe Audio
               </Link>
               <Link
-                href="/transcriptions"
+                href="/dashboard/transcriptions"
                 className="text-gray-300 bg-gradient-to-br from-blue-500 via-purple-500 to-purple-600 hover:text-white px-4 py-3 rounded-md text-sm font-medium transition-colors"
               >
                 View Transcription History

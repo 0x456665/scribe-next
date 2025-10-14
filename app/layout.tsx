@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Hanken_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
+import ReduxProvider from "@/components/providers/ReduxProvider";
 
 const hanken_grotesk = Hanken_Grotesk({
   weight: "500",
@@ -23,8 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${hanken_grotesk.className}  antialiased`}>
-        {children}
-        <Toaster richColors={true} position="bottom-right" />
+        <ReduxProvider>
+          {children}
+          <Toaster richColors={true} position="bottom-right" />
+        </ReduxProvider>
       </body>
     </html>
   );

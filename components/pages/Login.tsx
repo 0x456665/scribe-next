@@ -1,6 +1,5 @@
 import FormComponent from "@/components/auth/Form";
 import DotGrid from "@/components/backgrounds/DotGrid/DotGrid";
-import { authAPI } from "@/axios/api";
 
 function LoginPage() {
 
@@ -35,7 +34,6 @@ function LoginPage() {
 				</div>
 				<div>
 					<FormComponent
-						onSubmit={authAPI.login}
 						type="login"
 					/>
 				</div>

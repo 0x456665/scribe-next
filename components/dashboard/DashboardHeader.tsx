@@ -4,46 +4,19 @@ import { Search, Bell, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { transcriptionAPI } from "@/axios/api";
-import { useUserStore } from "@/store/userStore";
+import { useGetTranscriptionsQuery, type Transcription as ApiTranscription } from "@/store/api/transcriptionApi";
+import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
-interface Transcription {
-  id: number;
-  transcription: string;
-  created_at: string;
-  duration: number;
-}
 
 export default function DashboardHeader() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [transcriptions, setTranscriptions] = useState<Transcription[]>([]);
-  const [searchResults, setSearchResults] = useState<Transcription[]>([]);
+  const [searchResults, setSearchResults] = useState<ApiTranscription[]>([]);
   const [showResults, setShowResults] = useState(false);
-  const { email, accessToken } = useUserStore();
-  const [user, setUser] = useState<{ email?: string; accessToken?: string }>({
-    email: "",
-    accessToken: "",
-  });
+  const { user } = useAuth();
+  const { data: transcriptions = [] } = useGetTranscriptionsQuery();
 
   const router = useRouter();
-
-  useEffect(() => {
-    setUser({ email, accessToken });
-  }, [email, accessToken]);
-
-  // Load transcriptions
-  useEffect(() => {
-    const loadTranscriptions = async () => {
-      try {
-        const response = await transcriptionAPI.getTranscriptions();
-        setTranscriptions(response.data || []);
-      } catch (error) {
-        console.error("Failed to load transcriptions:", error);
-      }
-    };
-    loadTranscriptions();
-  }, []);
 
   // Search transcriptions
   useEffect(() => {

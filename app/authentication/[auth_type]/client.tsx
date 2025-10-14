@@ -1,5 +1,4 @@
 "use client";
-import { authAPI } from "@/axios/api";
 import FormComponent from "@/components/auth/Form";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -44,7 +43,7 @@ export default function AuthenticationClient({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <FormComponent type="login" onSubmit={authAPI.login} />
+              <FormComponent type="login" />
             </CardContent>
             <CardFooter></CardFooter>
           </Card>
@@ -60,7 +59,7 @@ export default function AuthenticationClient({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <FormComponent type="register" onSubmit={authAPI.register} />
+              <FormComponent type="register" />
             </CardContent>
             <CardFooter></CardFooter>
           </Card>

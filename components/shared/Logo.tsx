@@ -11,7 +11,7 @@ export default function Logo() {
         <Mic className="h-4 w-4 text-white" />
       </div>
       <span className="text-lg font-bold bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent">
-        TranscribeAI
+        SteadCare AI Scribe
       </span>
     </Link>
   );

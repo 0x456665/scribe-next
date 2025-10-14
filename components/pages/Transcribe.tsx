@@ -1,10 +1,10 @@
 "use client";
 
 import type React from "react";
-
 import { useState } from "react";
 import AudioRecorder from "@/components/dashboard/AudioRecorder";
-import { transcriptionAPI } from "@/axios/api";
+import { useTranscribeMutation } from "@/store/api/transcriptionApi";
+import type { RTKQueryError } from "@/types/error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,9 +17,8 @@ import AudioFileUploader from "../dashboard/UploadAudio";
 function TranscribePage() {
     const [audioFile, setAudioFile] = useState<File | null>(null);
     const [transcription, setTranscription] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
     const [copied, setCopied] = useState(false);
+    const [transcribe, { isLoading: loading, error: transcribeError }] = useTranscribeMutation();
 
     const handleRecordingComplete = (blob: Blob, mimeType: string) => {
         // Convert Blob to File for consistent handling
@@ -28,7 +27,6 @@ function TranscribePage() {
         });
         setAudioFile(file);
         setTranscription("");
-        setError("");
 
         toast.success("Recording Complete", {
             description: "Your audio is ready for transcription",
@@ -38,34 +36,19 @@ function TranscribePage() {
     const handleTranscribe = async () => {
         if (!audioFile) return;
 
-        setLoading(true);
-        setError("");
-
         try {
-            const response = await transcriptionAPI.transcribe(audioFile);
-            setTranscription(response.data.transcription);
+            const response = await transcribe({ file: audioFile }).unwrap();
+            setTranscription(response.transcription);
 
-            // Save to local storage
-            const savedTranscriptions = JSON.parse(localStorage.getItem("transcriptions") || "[]");
-            savedTranscriptions.unshift({
-                id: Date.now(),
-                filename: audioFile.name,
-                transcription: response.data.transcription,
-                timestamp: new Date().toISOString(),
-            });
-            localStorage.setItem("transcriptions", JSON.stringify(savedTranscriptions));
-
-            toast("Transcription Complete", {
+            toast.success("Transcription Complete", {
                 description: "Audio has been successfully transcribed",
             });
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        } catch (err) {
-            setError("Transcription failed. Please try again.");
+        } catch (err: unknown) {
+            console.error("Transcription error:", err);
+            const rtkError = err as RTKQueryError;
             toast.error("Transcription Error", {
-                description: "Failed to transcribe audio",
+                description: rtkError?.data?.message || rtkError?.message || "Failed to transcribe audio",
             });
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -74,12 +57,10 @@ function TranscribePage() {
         if (file && file.type.startsWith("audio/")) {
             setAudioFile(file);
             setTranscription("");
-            setError("");
             toast("File Uploaded", {
                 description: `${file.name} is ready for transcription`,
             });
         } else {
-            setError("Please select a valid audio file.");
             toast.error("Invalid File", {
                 description: "Please select an audio file (MP3, WAV, etc.)",
             });
@@ -158,14 +139,14 @@ function TranscribePage() {
                                     </div>
                                 )}
 
-                                {error && (
+                                {transcribeError && (
                                     <Alert
                                         variant="destructive"
                                         className="border-red-200 bg-red-50"
                                     >
                                         <AlertCircle className="h-4 w-4" />
                                         <AlertDescription className="text-red-800">
-                                            {error}
+                                            {(transcribeError as RTKQueryError)?.data?.message || (transcribeError as RTKQueryError)?.message || "Transcription failed"}
                                         </AlertDescription>
                                     </Alert>
                                 )}
@@ -214,7 +195,7 @@ function TranscribePage() {
                                     </div>
                                 )}
 
-                                {!transcription && !loading && !error && (
+                                {!transcription && !loading && !transcribeError && (
                                     <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
                                         <div className="w-20 h-20 bg-gradient-to-br from-purple-600 via-purple-500 to-blue-500  rounded-full flex items-center justify-center">
                                             <FileAudio className="h-10 w-10 text-white" />
@@ -240,3 +221,5 @@ function TranscribePage() {
 }
 
 export default TranscribePage;
+
+

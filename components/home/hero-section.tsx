@@ -18,14 +18,13 @@ export function HeroSection() {
         {/* Main heading */}
         <h1 className="font-heading text-5xl md:text-7xl font-bold text-slate-900 mb-6 leading-tight">
           Transform Your Audio into{" "}
-          <span className="bg-gradient-to-r from-purple-600 via-purple-500 to-blue-500 bg-clip-text text-transparent group-hover:from-purple-500">Accurate Text</span>,{" "}
+          <span className="bg-gradient-to-r from-purple-600 via-purple-500 to-blue-500 bg-clip-text text-transparent group-hover:from-purple-500">Accurate Text and Summarise</span>,{" "}
           <span className="text-sky-500">Instantly</span>
         </h1>
 
         {/* Subheading */}
         <p className="text-xl md:text-2xl text-slate-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-          AI Scribe empowers podcasters, journalists, students, and
-          professionals to focus on what matters—your content. Get
+          AI Scribe empowers doctors and medical practioners. Get
           lightning-fast, accurate transcriptions powered by advanced AI.
         </p>
 
@@ -54,17 +53,17 @@ export function HeroSection() {
         <div className="flex justify-center items-center gap-8 text-slate-500">
           <div className="flex items-center gap-2">
             <Mic className="w-5 h-5" />
-            <span className="text-sm">Audio Upload</span>
+            <span className="text-sm">Audio Transcriptions</span>
           </div>
           <div className="w-px h-6 bg-slate-300" />
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5" />
-            <span className="text-sm">AI Processing</span>
+            <span className="text-sm">Audio Processing</span>
           </div>
           <div className="w-px h-6 bg-slate-300" />
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5" />
-            <span className="text-sm">Text Output</span>
+            <span className="text-sm">Audio Summary</span>
           </div>
         </div>
       </div>
